@@ -1,3 +1,4 @@
 *.out
 ft_shield
 .clangd
+*.o

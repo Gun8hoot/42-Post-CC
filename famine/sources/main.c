@@ -1,9 +1,7 @@
 
 #include "includes/famine.h"
 
-int main(void)
+int	main(void)
 {
-
-	exit:
-		return (0);
+	crawl(TEMP1_PATH, 0);
 }
