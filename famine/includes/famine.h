@@ -6,6 +6,8 @@
 #include <dirent.h>
 #include <unistd.h>
 #include <linux/elf.h>
+#include <inttypes.h>
+#include <stdbool.h>
 #include "includes/lib.h"
 
 // --- DEFINE ---
@@ -42,20 +44,48 @@ typedef enum e_file_type
 
 // --- STRUCT ---
 
+typedef struct s_ll
+{
+
+	void		*data;
+	struct s_ll	*next;
+
+} t_ll;
+
 typedef struct s_elf64
 {
+
 	Elf64_Ehdr	header;
-	Elf64_Shdr	string_header;
+	t_ll		*section_header;
+	t_ll		*program_header;
+
 } t_elf64;
 
-typedef struct s_file_info32
+typedef struct s_elf32
 {
-	Elf32_Ehdr	header;
-	Elf32_Shdr	string_header;
+	;
+} t_elf32;
 
-} t_file_info32;
+typedef struct s_file
+{
+	size_t		filesize;
+	t_file_type	type;
+	FILE		*stream;
+
+	void		*info;
+} t_file;
+
+// --- TYPES ---
+typedef uint8_t u8_t;
 
 // --- PROTOTYPE ---
 
 t_crawling_status	crawl(char *current_location, size_t iteration);
 void				infect(const char *str);
+bool				infect_elf64(FILE *stream, t_file *info);
+
+void	destroyList(t_ll **list);
+t_ll	*createNode(void *data);
+t_ll	*createEmptyNode(void);
+t_ll	*appendNodeBegin(t_ll **head, t_ll *node);
+t_ll	*appendNodeEnd(t_ll **head, t_ll *node);

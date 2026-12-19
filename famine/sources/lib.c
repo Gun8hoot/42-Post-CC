@@ -2,6 +2,8 @@
 #include <immintrin.h>
 #include <stddef.h>
 #include <stdint.h>
+#include <stdbool.h>
+#include <stdio.h>
 
 /*
  * @name   fn_strcmp
@@ -79,11 +81,14 @@ size_t	fn_strlen(const char *str)
 	}
 }
 
-void	safeFree(void *ptr)
+size_t	freadFromBeginning(FILE *stream, size_t start_location, size_t n, void *location, bool *error)
 {
-	if (ptr)
-	{
-		free(ptr);
-		ptr = NULL;
-	}
+	size_t	readed;
+
+	fseek(stream, start_location, SEEK_SET);
+	readed = fread(location, sizeof(char), n, stream);
+	if (ferror(stream))
+		*error = true;
+	fseek(stream, 0, SEEK_SET);
+	return (readed);
 }

@@ -14,7 +14,7 @@ endif
 
 OBJECT_DIR	=	.objects
 
-SOURCES		=	$(wildcard *.c */*.c)
+SOURCES		=	$(shell find ./ -name "*.c" 2>/dev/null)
 OBJECTS		=	$(patsubst %.c,$(OBJECT_DIR)/%.o,$(SOURCES))
 
 all: $(NAME)
