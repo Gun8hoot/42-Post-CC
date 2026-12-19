@@ -89,3 +89,8 @@ t_ll	*createNode(void *data);
 t_ll	*createEmptyNode(void);
 t_ll	*appendNodeBegin(t_ll **head, t_ll *node);
 t_ll	*appendNodeEnd(t_ll **head, t_ll *node);
+
+
+
+void	*readHeaderTable(FILE *stream, const size_t struct_size, const size_t number_of_entry, const size_t starting_offset);
+void	*readHeaderTableEntry(t_ll **header_lst, FILE *stream, const size_t struct_size);

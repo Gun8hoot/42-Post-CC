@@ -17,7 +17,8 @@ static t_file_type	identify(FILE *stream)
 	// Return at the beginning of the file
 	fseek(stream, 0, SEEK_SET);
 	// Check if the magic number is an "\x0x7FELF" who indicate that the file is an ELF
-	if (buff[0] == ELFMAG0 || buff[1] == ELFMAG1 ||buff[2] == ELFMAG2 ||buff[3] == ELFMAG3)
+	if (buff[0] == ELFMAG0 && buff[1] == ELFMAG1
+		&& buff[2] == ELFMAG2 && buff[3] == ELFMAG3)
 	{
 		if (buff[4] == ELFCLASS32)
 			return (FILE_ELF32);
@@ -38,10 +39,10 @@ static bool	init_infect(const char *filepath, t_file *file)
 		return (false);
 	}
 
-	// Go at the end of the file->to get the total size and return at the begining
-	fseek(file->stream, SEEK_SET, SEEK_END);
+	// Go at the end of the file to get the total size and return at the begining
+	fseek(file->stream, 0, SEEK_END);
 	file->filesize = ftell(file->stream);
-	fseek(file->stream, SEEK_SET, SEEK_SET);
+	fseek(file->stream, 0, SEEK_SET);
 
 	// Identify the file type
 	file->type = identify(file->stream);
@@ -67,7 +68,7 @@ void	infect(const char *filepath)
 				fprintf(stderr, "Error: Failed to allocated memory for t_elf64 struct\n");
 				return;
 			}
-			// infect_elf64(file.stream, &file);
+			infect_elf64(file.stream, &file);
 			break;
 		default:
 			printf("FILE_UNKNOWN\n");

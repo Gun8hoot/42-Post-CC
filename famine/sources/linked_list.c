@@ -19,7 +19,6 @@ t_ll	*createEmptyNode(void)
 		return (NULL);
 	return (node);
 }
-
 /*
  * @name   createNode
  * @brief  Create a new node with a content on it
@@ -42,8 +41,13 @@ t_ll	*createNode(void *data)
 	node->data = memcpy(&node->data, data, sizeof(*data));
 	return (node);
 }
-
-
+/*
+ * @name   appendNodeBegin
+ * @brief  Add a node at the begining of the linked list
+ * @param  head a pointer to pointer to the head of the list
+ * @param  node a pointer to the node to add at the end
+ * @return The head of the list
+ */
 t_ll	*appendNodeBegin(t_ll **head, t_ll *node)
 {
 	node->next = *head;
@@ -51,17 +55,27 @@ t_ll	*appendNodeBegin(t_ll **head, t_ll *node)
 
 	return (*head);
 }
-
+/*
+ * @name   appendNodeEnd
+ * @brief  Add a node at the end of the linked list
+ * @param  head a pointer to pointer to the head of the list
+ * @param  node a pointer to the node to add at the end
+ * @return The head of the list
+ */
 t_ll	*appendNodeEnd(t_ll **head, t_ll *node)
 {
 	t_ll	*ptr = *head;
 
-	while (ptr->next)
-		ptr = ptr->next;
-	ptr->next = node;
+	if (!*head)
+		*head = node;
+	else
+	{
+		while (ptr->next)
+			ptr = ptr->next;
+		ptr->next = node;
+	}
 	return (*head);
 }
-
 /*
  * @name   destroyList
  * @brief  Will delete every node on the list, the content (void *data) of the
@@ -70,10 +84,14 @@ t_ll	*appendNodeEnd(t_ll **head, t_ll *node)
  */
 void	destroyList(t_ll **list)
 {
-	while (list)
+	t_ll	*sv;
+
+	while (*list)
 	{
+		sv = (*list)->next;
+		free((*list)->data);
 		free(*list);
-		*list = (*list)->next;
+		*list = sv;
 	}
 	*list = NULL;
 }

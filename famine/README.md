@@ -1,10 +1,8 @@
 <div align="center">
 	<h1>Famine</h1>
-</div>
-<it>Inject a string on a ELF32/64 and PNG file</it>
-
-<div align="center">
-	<img src="https://img.shields.io/badge/status-work%20in%20progress-orange">
+	<it>Inject a string on any 32/64 bits ELF or PNG file</it>
+	<br><br>
+	<a href="#"><img src="https://img.shields.io/badge/status-work%20in%20progress-orange"></a>
 	<a href="https://github.com/Gun8hoot/42-Post-CC/tree/main/famine"><img src="https://img.shields.io/badge/github-repo-blue?logo=github"></a>
 </div>
 
