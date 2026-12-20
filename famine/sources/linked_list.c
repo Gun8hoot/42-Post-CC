@@ -89,7 +89,8 @@ void	destroyList(t_ll **list)
 	while (*list)
 	{
 		sv = (*list)->next;
-		free((*list)->data);
+		if ((*list)->data)
+			free((*list)->data);
 		free(*list);
 		*list = sv;
 	}

@@ -15,6 +15,7 @@ endif
 OBJECT_DIR	=	.objects
 
 SOURCES		=	$(shell find ./ -name "*.c" 2>/dev/null)
+#OBJECTS		=	$(shell find ./.objects -name "*.o" 2>/dev/null)
 OBJECTS		=	$(patsubst %.c,$(OBJECT_DIR)/%.o,$(SOURCES))
 
 all: $(NAME)

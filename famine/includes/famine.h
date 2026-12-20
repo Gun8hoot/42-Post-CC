@@ -4,6 +4,7 @@
 // --- INCLUDE ---
 
 #include <dirent.h>
+#include <stddef.h>
 #include <unistd.h>
 #include <linux/elf.h>
 #include <inttypes.h>
@@ -54,10 +55,11 @@ typedef struct s_ll
 
 typedef struct s_elf64
 {
-
+	size_t		name_idx;
 	Elf64_Ehdr	header;
 	t_ll		*section_header;
 	t_ll		*program_header;
+	size_t		*filesize;
 
 } t_elf64;
 
@@ -77,12 +79,15 @@ typedef struct s_file
 
 // --- TYPES ---
 typedef uint8_t u8_t;
+typedef uint16_t u16_t;
+typedef uint32_t u32_t;
+typedef uint64_t u64_t;
 
 // --- PROTOTYPE ---
 
 t_crawling_status	crawl(char *current_location, size_t iteration);
 void				infect(const char *str);
-bool				infect_elf64(FILE *stream, t_file *info);
+void				infectElf64(FILE *stream, t_file *file);
 
 void	destroyList(t_ll **list);
 t_ll	*createNode(void *data);
@@ -94,3 +99,7 @@ t_ll	*appendNodeEnd(t_ll **head, t_ll *node);
 
 void	*readHeaderTable(FILE *stream, const size_t struct_size, const size_t number_of_entry, const size_t starting_offset);
 void	*readHeaderTableEntry(t_ll **header_lst, FILE *stream, const size_t struct_size);
+
+size_t	calculate_align(size_t number, size_t align_to);
+u64_t	calculate_vaddr(t_elf64 *info);
+bool	addpadding(FILE *stream, size_t padd);

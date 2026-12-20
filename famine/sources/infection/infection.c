@@ -66,9 +66,11 @@ void	infect(const char *filepath)
 			if (!file.info)
 			{
 				fprintf(stderr, "Error: Failed to allocated memory for t_elf64 struct\n");
-				return;
+				break;
 			}
-			infect_elf64(file.stream, &file);
+			// We will need it later for the injection
+			(*(t_elf64 *)(file.info)).filesize = &file.filesize;
+			infectElf64(file.stream, &file);
 			break;
 		default:
 			printf("FILE_UNKNOWN\n");

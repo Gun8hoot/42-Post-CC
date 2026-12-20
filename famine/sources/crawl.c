@@ -25,7 +25,6 @@ static char *createNextLocation(const char *current_location, const char *to_go)
 	snprintf(new_location, new_location_size, "%s/%s" , current_location, to_go);
 	return (new_location);
 }
-
 /*
  * @name   getEntryType
  * @brief  Get the type of the entry
@@ -66,9 +65,6 @@ t_crawling_status	crawl(char *current_location, size_t iteration)
 	char				*new_location = NULL;
 	// "cr" is an enum with error code to keep a trace in case of failure on the crawler part
 	t_crawling_status	cr = CRAWLER_CONTINUE;
-
-	if (iteration == MAX_RECURSION)
-		return (CRAWLER_STOP);
 
 	// Open the current directory
 	dir_ptr = opendir(current_location);
