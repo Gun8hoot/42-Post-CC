@@ -128,3 +128,20 @@ bool	addpadding(FILE *stream, size_t padd)
 	}
 	return (true);
 }
+/*
+ * @name   searchSegmentByType
+ * @brief  This function will search on the linked list t_ll
+ * @return It return the first a Elf64_Phdr/Elf32_Phdr with the first segment with
+ *         the type that we have searched
+ */
+void	*searchSegmentByType(t_ll *head, Elf64_Word searching_type)
+{
+	for (t_ll *node = head ; node ; node = node->next)
+	{
+		Elf64_Phdr *ph = node->data;
+
+		if (ph->p_type == searching_type)
+			return (ph);
+	}
+	return (NULL);
+}
