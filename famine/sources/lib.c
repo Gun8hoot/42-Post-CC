@@ -1,9 +1,11 @@
 
+#include "includes/lib.h"
 #include <immintrin.h>
 #include <stddef.h>
 #include <stdint.h>
 #include <stdbool.h>
 #include <stdio.h>
+#include <string.h>
 
 /*
  * @name   fn_strcmp
@@ -89,6 +91,5 @@ size_t	freadFromBeginning(FILE *stream, size_t start_location, size_t n, void *l
 	readed = fread(location, sizeof(char), n, stream);
 	if (ferror(stream))
 		*error = true;
-	fseek(stream, 0, SEEK_SET);
 	return (readed);
 }

@@ -1,5 +1,6 @@
 
-#include "includes/famine.h"
+#include "includes/elf.h"
+#include "includes/linked_list.h"
 #include <stdlib.h>
 
 
@@ -30,7 +31,7 @@ size_t payload_len = sizeof(payload) / sizeof(payload[0]);
  *         segment like is virtual address, his size and more
  * @return The index of section on the program header table or -1 in case of error
  */
-int	replacePtNote(FILE *stream, t_elf64 **info, const Elf64_Phdr new_segment)
+static int	replacePtNote(FILE *stream, t_elf64 **info, const Elf64_Phdr new_segment)
 {
 	int			index = 0;
 	long		saved_pos;
@@ -72,7 +73,6 @@ int	replacePtNote(FILE *stream, t_elf64 **info, const Elf64_Phdr new_segment)
 bool	writePayload(FILE *stream, t_elf64 **info)
 {
 	Elf64_Phdr	new_segment = { 0 };
-	Elf64_Shdr	new_section = { 0 };
 	Elf64_Shdr	*shdr = NULL;
 	t_ll		*node = NULL;
 	long		current;
@@ -89,15 +89,7 @@ bool	writePayload(FILE *stream, t_elf64 **info)
 	new_segment.p_memsz = payload_len;
 	new_segment.p_align = 0x1000; // Page size 4096
 
-	// Initialize our section
-	new_section.sh_name = (*info)->name_idx;
-	new_section.sh_type = SHT_PROGBITS;
-	new_section.sh_flags = SHF_ALLOC | SHF_EXECINSTR;
-	new_section.sh_offset = new_segment.p_offset;
-	new_section.sh_size = new_segment.p_filesz;
-	new_section.sh_addr = new_segment.p_vaddr;
-	new_section.sh_addralign = 0x10;
-
+	// Creating our new section header entry
 	node = createEmptyNode();
 	if (!node)
 		return (false);
@@ -107,7 +99,15 @@ bool	writePayload(FILE *stream, t_elf64 **info)
 		free(node);
 		return (false);
 	}
-	*shdr = new_section;
+
+	// Setting data in our entry
+	shdr->sh_name = (*info)->name_idx;
+	shdr->sh_type = SHT_PROGBITS;
+	shdr->sh_flags = SHF_ALLOC | SHF_EXECINSTR;
+	shdr->sh_offset = new_segment.p_offset;
+	shdr->sh_size = new_segment.p_filesz;
+	shdr->sh_addr = new_segment.p_vaddr;
+	shdr->sh_addralign = 0x10;
 	node->data = shdr;
 
 	if (fseek(stream, 0, SEEK_END) != 0)
@@ -137,6 +137,7 @@ bool	writePayload(FILE *stream, t_elf64 **info)
 		free(node);
 		return (false);
 	}
+
 	current = ftell(stream);
 	if (current < 0)
 	{
@@ -153,6 +154,6 @@ bool	writePayload(FILE *stream, t_elf64 **info)
 		return (false);
 	}
 	appendNodeEnd(&(*info)->section_header, node);
-	(*info)->header.e_shnum = (*info)->header.e_shnum + 1;
+	(*info)->header.e_shnum += 1;
 	return (true);
 }

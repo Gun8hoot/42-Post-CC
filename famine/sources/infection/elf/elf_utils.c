@@ -1,10 +1,6 @@
 
-#include "includes/famine.h"
-#include <linux/elf.h>
-#include <stdbool.h>
-#include <unistd.h>
-#include <stddef.h>
-#include <stdio.h>
+#include "includes/elf.h"
+#include "includes/linked_list.h"
 #include <stdlib.h>
 
 /*

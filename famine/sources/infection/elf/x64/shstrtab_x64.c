@@ -1,5 +1,7 @@
 
-#include "includes/famine.h"
+#include "includes/elf.h"
+#include "includes/lib.h"
+#include "includes/linked_list.h"
 #include <stdlib.h>
 #include <string.h>
 

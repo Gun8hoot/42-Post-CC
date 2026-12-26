@@ -1,5 +1,9 @@
 CompileFlags:
   Add:
-    - -I/home/gun8hoot/42/42-Post-CC/famine
+    - -I/home/gun8hoot/Documents/42/42-Post-CC/famine/
     - -Wextra
     - -Wall
+    - -Werror
+    - -xc
+    - -std=c17
+    - -D_GNU_SOURCE

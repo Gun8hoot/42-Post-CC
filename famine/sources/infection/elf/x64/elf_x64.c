@@ -1,6 +1,9 @@
 
 #include "includes/famine.h"
+#include "includes/elf.h"
+#include "includes/linked_list.h"
 #include "includes/lib.h"
+#include "includes/files/file.h"
 
 #include <linux/elf.h>
 #include <stdbool.h>
