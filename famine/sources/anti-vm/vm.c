@@ -1,4 +1,5 @@
 
+#include "includes/cpu.h"
 #include "includes/famine.h"
 #include <stddef.h>
 #include <stdio.h>
@@ -46,5 +47,7 @@ bool	isVm(void)
 	int score = 0;
 	(void)score;
 
+	if (checkHypervisorByte())
+		return (true);
 	return (false);
 }

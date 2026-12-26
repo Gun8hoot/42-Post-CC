@@ -1,8 +1,6 @@
 
 #include "includes/cpu.h"
 
-#define SAMPLE_NUMBER 101
-
 static void	mergeSamples(u64_t *arr, u64_t *tmp, size_t left, size_t mid, size_t right)
 {
 	size_t	i;
@@ -111,8 +109,7 @@ static bool	initCPULatencyCalculation(cpu_set_t *original_state)
 bool calculateCPULatency(void)
 {
 	cpu_set_t				original_state;
-	// struct s_latency_stats	lt_stat = { 0 };
-	u64_t					sample[SAMPLE_NUMBER];
+	struct s_latency_stats	stat = { 0 };
 
 	if (!initCPULatencyCalculation(&original_state))
 		return (false);
@@ -122,15 +119,14 @@ bool calculateCPULatency(void)
 		getSampleCPULatency();
 	// Take the actual mesurement
 	for (u8_t i = 0 ; i < SAMPLE_NUMBER ; i++)
-		sample[i] = getSampleCPULatency();
+		stat.sample[i] = getSampleCPULatency();
 
 	// Reset the CPU affinity to the old state
 	if (sched_setaffinity(0, sizeof(original_state), &original_state) != 0)
 		return (false);
 
 	// Sort the samples ascending
-	sortSample(sample);
-
+	sortSample(stat.sample);
 
 	return (true);
 }

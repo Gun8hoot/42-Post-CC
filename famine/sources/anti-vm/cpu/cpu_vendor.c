@@ -1,5 +1,5 @@
 
-#include "includes/famine.h"
+#include "includes/cpu.h"
 #include <cpuid.h>
 #include <string.h>
 
@@ -20,14 +20,6 @@ static const char	g_vmVendor[][13] =
 	"OpenBSDVMM58",   // OpenBSD vmm(4)
 	"QNXQVMBSQG  ",   // QNX Hypervisor
 };
-
-static inline bool	checkHypervisorByte(void)
-{
-	unsigned int eax, ebx, ecx, edx;
-
-	__cpuid_count(0x1, 0, eax, ebx, ecx, edx);
-	return ( (ecx >> 31 & 1u) != 0 );
-}
 
 static void	getHypervisorVendor(char vendor[13])
 {
