@@ -49,5 +49,7 @@ bool	isVm(void)
 
 	if (checkHypervisorByte())
 		return (true);
+	if (!calculateCPULatency())
+		return (true);
 	return (false);
 }
