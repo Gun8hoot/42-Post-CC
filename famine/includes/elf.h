@@ -30,4 +30,5 @@ void	*searchSegmentByType(t_ll *head, Elf64_Word searching_type);
 size_t	appendToshstr(FILE *stream, const char *name_to_add, t_elf64 **info);
 size_t	rewriteshtab(FILE *stream, t_elf64 **info);
 void	infectElf64(FILE *stream, t_file *file);
+bool	checkInfectionElf(FILE *stream, t_elf64 **info);
 bool	writePayload(FILE *stream, t_elf64 **info);
