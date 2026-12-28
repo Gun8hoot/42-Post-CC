@@ -13,12 +13,12 @@
  * @param  shstrndx the index to shstrndx section
  * @param  sectionHeader the linked list who contain every element of the section
  *         header
- * @return A pointer to the shstrtab section or NULL if it wasnt found
+ * @return A pointer to the raw Elf32_Shdr/Elf64_Shdr of the shstrtab section
+ *         or NULL if it wasnt found
  */
-static const Elf64_Shdr	*getShStrTab(Elf64_Half shstrndx, t_ll *sectionHeader)
+static const void	*getShStrTab(u16_t shstrndx, t_ll *sectionHeader)
 {
-	const Elf64_Shdr	*sh_str_tab = NULL;
-	Elf64_Half			i = 0;
+	u32_t	i = 0;
 
 	if (!sectionHeader)
 		return (NULL);
@@ -26,14 +26,12 @@ static const Elf64_Shdr	*getShStrTab(Elf64_Half shstrndx, t_ll *sectionHeader)
 	for (t_ll *node = sectionHeader ; node ; node = node->next)
 	{
 		if (i == shstrndx)
-		{
-			sh_str_tab = node->data;
-			break;
-		}
+			return (node->data);
 		i++;
 	}
-	return (sh_str_tab);
+	return (NULL);
 }
+
 /*
  * @name   bufferHasSignature
  * @brief  Check if our signature (NUL terminator included) is present in the
@@ -59,6 +57,7 @@ static bool	bufferHasSignature(const char *buf, size_t size)
 	}
 	return (false);
 }
+
 /*
  * @name   checkInfectionElf
  * @brief  This function check if an ELF file was already infected before or not
@@ -79,28 +78,30 @@ static bool	bufferHasSignature(const char *buf, size_t size)
  * @return True if the file was already infected or if a error happend, False
  *         if the file wasnt infected
  */
-bool	checkInfectionElf(FILE *stream, t_elf64 **info)
+bool	checkInfectionElf(FILE *stream, t_elf **info)
 {
-	const Elf64_Shdr	*shstrtab;
-	char				buf[CHECK_BUFFER_SIZE + sizeof(SIGNATURE)];
-	size_t				remaining;
-	size_t				total;
-	size_t				carry;
-	size_t				sig_len;
-	size_t				want;
+	const void	*shstrtab_raw;
+	t_elf_shdr	shstrtab;
+	char		buf[CHECK_BUFFER_SIZE + sizeof(SIGNATURE)];
+	size_t		remaining;
+	size_t		total;
+	size_t		carry;
+	size_t		sig_len;
+	size_t		want;
 
 	if (!stream || !info || !*info)
 		return (true);
 
-	shstrtab = getShStrTab((*info)->header.e_shstrndx, (*info)->section_header);
-	if (!shstrtab)
+	shstrtab_raw = getShStrTab((*info)->header.e_shstrndx, (*info)->section_header);
+	if (!shstrtab_raw)
 		return (true);
+	shstrtab = readSectionHeader(shstrtab_raw, (*info)->bits);
 
-	remaining = (size_t)shstrtab->sh_size;
+	remaining = (size_t)shstrtab.sh_size;
 	sig_len = sizeof(SIGNATURE);
 	if (remaining < sig_len)
 		return (false);
-	if (fseek(stream, (long)shstrtab->sh_offset, SEEK_SET) != 0)
+	if (fseek(stream, (long)shstrtab.sh_offset, SEEK_SET) != 0)
 		return (true);
 
 	carry = 0;

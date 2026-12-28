@@ -26,6 +26,7 @@ typedef struct s_file
 	size_t		filesize;
 	t_file_type	type;
 	FILE		*stream;
+	const char	*filepath;
 
 	void		*info;
 } t_file;

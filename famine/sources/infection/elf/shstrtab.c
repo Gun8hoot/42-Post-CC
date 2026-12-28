@@ -2,35 +2,41 @@
 #include "includes/elf.h"
 #include "includes/lib.h"
 #include "includes/linked_list.h"
+#include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
 
 /*
  * @name   rewriteshtab
- * @brief  This function will rewrite the .shstrtab section where every section
- *         name is. The information of the new strtab is stored on a linked list
+ * @brief  This function will rewrite the section header table at the end of
+ *         the file. The information of the new table is stored on a linked list
  *         of type t_ll
  * @param  stream the stream where the data should be stored
- * @param  info the t_elf64 every information of the file is stored
+ * @param  info the t_elf every information of the file is stored
  * @return The number of bytes written on succes or 0 if an error happen
  * @todo   Split into multiple function, it's actually ugly asf
  */
-size_t	rewriteshtab(FILE *stream, t_elf64 **info)
+size_t	rewriteshtab(FILE *stream, t_elf **info)
 {
 	size_t		written = 0;
-	size_t		entry_size = sizeof(Elf64_Shdr);
+	size_t		entry_size;
 	size_t		sht_off;
 	long		pos;
 	t_ll		*ptr;
 
 	if (!stream || !*info || !(*info)->section_header)
 		return (0);
+	entry_size = elfSectionHeaderSize((*info)->bits);
+	if (entry_size == 0)
+		return (0);
 	if (fseek(stream, 0, SEEK_END) != 0)
 		return (0);
 	pos = ftell(stream);
 	if (pos < 0)
 		return (0);
-	sht_off = calculate_align((size_t)pos, 8);
+	sht_off = calculate_align((size_t)pos, (*info)->bits == 32 ? 4 : 8);
+	if ((*info)->bits == 32 && sht_off > UINT32_MAX)
+		return (0);
 	if (!addpadding(stream, sht_off - (size_t)pos))
 		return (0);
 	(*info)->header.e_shoff = sht_off;
@@ -44,35 +50,42 @@ size_t	rewriteshtab(FILE *stream, t_elf64 **info)
 		written += n;
 		ptr = ptr->next;
 	}
+	if ((*info)->filesize)
+	{
+		pos = ftell(stream);
+		if (pos >= 0)
+			*(*info)->filesize = (size_t)pos;
+	}
 	return (written);
 }
+
 /*
  * @name   appendToshstr
  * @brief  This function append at the end of the .shstrtab the given string
  *         on name_to_add
  * @param  stream the stream where the data should be stored
  * @param  name_to_add the string to add at the end of the .shstrtab
- * @param  info the t_elf64 every information of the file is stored
+ * @param  info the t_elf every information of the file is stored
  * @return The number of bytes written on succes or 0 if an error happen
  * @todo   ned to clean, its ugly asf
  */
-size_t	appendToshstr(FILE *stream, const char *name_to_add, t_elf64 **info)
+size_t	appendToshstr(FILE *stream, const char *name_to_add, t_elf **info)
 {
-	size_t		add_len;
-	size_t		old_size;
-	size_t		new_off;
-	size_t		readed;
-	long		pos;
+	size_t			add_len;
+	size_t			old_size;
+	size_t			new_off;
+	size_t			readed;
+	long			pos;
 	unsigned char	*buf;
-	t_ll		*ptr;
-	Elf64_Shdr	*shstr;
+	t_ll			*ptr;
+	t_elf_shdr		shstr;
 
-	if (!stream || !name_to_add || !*info)
+	if (!stream || !name_to_add || !info || !*info || !(*info)->filesize)
 		return (0);
 
-	// Go to the .shstrtab entry on the secion header table
+	// Go to the .shstrtab entry on the section header table
 	ptr = (*info)->section_header;
-	for (int i = 0 ; i != (*info)->header.e_shstrndx ; i++)
+	for (u32_t i = 0 ; i != (*info)->header.e_shstrndx ; i++)
 	{
 		if (!ptr)
 			return (0);
@@ -81,14 +94,16 @@ size_t	appendToshstr(FILE *stream, const char *name_to_add, t_elf64 **info)
 	if (!ptr || !ptr->data)
 		return (0);
 
-	shstr = (Elf64_Shdr *)ptr->data;
+	shstr = readSectionHeader(ptr->data, (*info)->bits);
 	add_len = fn_strlen(name_to_add) + 1;
-	old_size = (size_t)shstr->sh_size;
+	old_size = (size_t)shstr.sh_size;
+	if (old_size > SIZE_MAX - add_len)
+		return (0);
 	buf = malloc(old_size + add_len);
 	if (!buf)
 		return (0);
 
-	if (fseek(stream, (long)shstr->sh_offset, SEEK_SET) != 0)
+	if (fseek(stream, (long)shstr.sh_offset, SEEK_SET) != 0)
 	{
 		free(buf);
 		return (0);
@@ -118,10 +133,15 @@ size_t	appendToshstr(FILE *stream, const char *name_to_add, t_elf64 **info)
 		free(buf);
 		return (0);
 	}
-	(*info)->name_idx = shstr->sh_size;
-	shstr->sh_offset = new_off;
-	shstr->sh_size = old_size + add_len;
+	(*info)->name_idx = (size_t)shstr.sh_size;
+	shstr.sh_offset = new_off;
+	shstr.sh_size = old_size + add_len;
+	if (!writeSectionHeader(ptr->data, (*info)->bits, &shstr))
+	{
+		free(buf);
+		return (0);
+	}
+	*(*info)->filesize = (size_t)ftell(stream);
 	free(buf);
-	*(*info)->filesize = ftell(stream);
 	return (add_len);
 }

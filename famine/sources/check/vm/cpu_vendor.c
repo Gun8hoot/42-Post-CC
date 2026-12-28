@@ -1,5 +1,6 @@
 
 #include "includes/famine.h"
+#include "includes/logger.h"
 #include <cpuid.h>
 #include <string.h>
 
@@ -74,8 +75,8 @@ bool	checkCPUVendor(void)
 	getHypervisorVendor(vendor);
 	vendor_name = findVmVendor(vendor);
 #ifdef DEBUG
-	fprintf(stderr, "[anti-vm] cpuid hypervisor=%d vendor=%.12s (%s)\n",
-		hypervisor, vendor, vendor_name ? vendor_name : "unknown");
+	writeLog(craftLog("[anti-vm] cpuid hypervisor=%d vendor=%.12s (%s)",
+		hypervisor, vendor, vendor_name ? vendor_name : "unknown"), INFO);
 #endif
 	return (hypervisor || vendor_name != NULL);
 }
