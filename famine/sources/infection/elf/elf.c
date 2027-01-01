@@ -34,18 +34,18 @@ static size_t	rewriteHeader(FILE *stream, t_elf **info)
 	size = elfHeaderSize((*info)->bits);
 	if (size == 0 || !writeElfHeader(&(*info)->header, (*info)->bits, &raw))
 	{
-		writeLog(craftLog("Failed to serialize the ELF header"), ERROR);
+		writeLog(craftLog("Failed to serialize the ELF header"), LOG_ERROR);
 		return (0);
 	}
 	if (fseek(stream, 0, SEEK_SET) != 0)
 	{
-		writeLog(craftLog("Failed to go at the beginning of the file"), ERROR);
+		writeLog(craftLog("Failed to go at the beginning of the file"), LOG_ERROR);
 		return (0);
 	}
 	written = fwrite(&raw, sizeof(char), size, stream);
 	if (ferror(stream) || written != size)
 	{
-		writeLog(craftLog("Failed to write the new ELF header to the file"), ERROR);
+		writeLog(craftLog("Failed to write the new ELF header to the file"), LOG_ERROR);
 		return (0);
 	}
 	return (written);
@@ -72,7 +72,7 @@ static bool	init_infection(FILE *stream, t_elf **info)
 	readed = freadFromBeginning(stream, 0, hdr_size, &raw, &error);
 	if (error || readed != hdr_size)
 	{
-		writeLog(craftLog("Failed to read the ELF header"), ERROR);
+		writeLog(craftLog("Failed to read the ELF header"), LOG_ERROR);
 		return (false);
 	}
 	if (!readElfHeader(&raw, (*info)->bits, &(*info)->header))
@@ -86,20 +86,20 @@ static bool	init_infection(FILE *stream, t_elf **info)
 		|| ((*info)->bits == 32 && (*info)->header.e_ident[EI_CLASS] != ELFCLASS32)
 		|| ((*info)->bits == 64 && (*info)->header.e_ident[EI_CLASS] != ELFCLASS64))
 	{
-		writeLog(craftLog("Invalid ELF header"), ERROR);
+		writeLog(craftLog("Invalid ELF header"), LOG_ERROR);
 		return (false);
 	}
 	if ((size_t)(*info)->header.e_shentsize != shdr_size
 		|| (size_t)(*info)->header.e_phentsize != phdr_size)
 	{
-		writeLog(craftLog("Unexpected ELF header table entry size"), ERROR);
+		writeLog(craftLog("Unexpected ELF header table entry size"), LOG_ERROR);
 		return (false);
 	}
 	if ((*info)->header.e_shnum == 0 || (*info)->header.e_phnum == 0
 		|| (*info)->header.e_shstrndx == 0
 		|| (*info)->header.e_shstrndx >= (*info)->header.e_shnum)
 	{
-		writeLog(craftLog("Missing or invalid ELF header table"), ERROR);
+		writeLog(craftLog("Missing or invalid ELF header table"), LOG_ERROR);
 		return (false);
 	}
 
@@ -114,7 +114,6 @@ static bool	init_infection(FILE *stream, t_elf **info)
 			(*info)->header.e_phnum, (*info)->header.e_phoff);
 	if (!(*info)->program_header)
 		return (false);
-
 	return (true);
 }
 
@@ -132,7 +131,7 @@ void	infectElf(FILE *stream, t_file *file)
 	// Check if we have to infect the file
 	if (checkInfectionElf(stream, &st))
 		goto epilogue;
-	writeLog(craftLog("Infecting %s", file->filepath), INFO);
+	writeLog(craftLog("Infecting %s", file->filepath), LOG_INFO);
 	// Add our new section name on the .shstrtab section
 	if (!appendToshstr(stream, SIGNATURE, &st))
 		goto epilogue;

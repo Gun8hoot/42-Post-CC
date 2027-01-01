@@ -337,20 +337,20 @@ void	*readHeaderTableEntry(t_ll **header_lst, FILE *stream, const size_t struct_
 
 	if (!new_node)
 	{
-		writeLog(craftLog("Failed to allocate memory for a new node"), ERROR);
+		writeLog(craftLog("Failed to allocate memory for a new node"), LOG_ERROR);
 		return (NULL);
 	}
 	new_node->data = malloc(struct_size);
 	if (!new_node->data)
 	{
-		writeLog(craftLog("Failed to allocate memory for a new node data"), ERROR);
+		writeLog(craftLog("Failed to allocate memory for a new node data"), LOG_ERROR);
 		free(new_node);
 		return (NULL);
 	}
 	readed = fread(new_node->data, sizeof(char), struct_size, stream);
 	if (readed != struct_size || ferror(stream))
 	{
-		writeLog(craftLog("Failed to read the content of a header table"), ERROR);
+		writeLog(craftLog("Failed to read the content of a header table"), LOG_ERROR);
 		free(new_node->data);
 		free(new_node);
 		return (NULL);

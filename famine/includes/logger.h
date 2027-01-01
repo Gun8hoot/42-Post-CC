@@ -4,7 +4,7 @@
 #include <unistd.h>
 #include <stdbool.h>
 
-typedef enum { ERROR, WARNING, INFO } t_log_level;
+typedef enum { LOG_ERROR, LOG_WARNING, LOG_INFO } t_log_level;
 
 ssize_t	writeLog(const char *message, const t_log_level level);
 char	*craftLog(const char *message, ...);

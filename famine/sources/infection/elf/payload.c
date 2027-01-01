@@ -65,7 +65,7 @@ static int	replacePtNote(FILE *stream, t_elf **info, const t_elf_phdr *new_segme
 		}
 		index++;
 	}
-	writeLog(craftLog("Cannot find a PT_NOTE segment on the program header"), ERROR);
+	writeLog(craftLog("Cannot find a PT_NOTE segment on the program header"), LOG_ERROR);
 	return (-1);
 }
 

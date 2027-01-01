@@ -1,10 +1,12 @@
 
 #include "includes/lib.h"
+#include "includes/types.h"
 #include <immintrin.h>
 #include <stddef.h>
 #include <stdint.h>
 #include <stdbool.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 /*
@@ -92,4 +94,72 @@ size_t	freadFromBeginning(FILE *stream, size_t start_location, size_t n, void *l
 	if (ferror(stream))
 		*error = true;
 	return (readed);
+}
+
+/*
+ * @name   readLine
+ * @brief  Mini equivalent of std::getline: read one line from stream into a
+ *         dynamically allocated NUL-terminated string. The '\n' is consumed
+ *         but not included in the result.
+ * @param  stream the stream to read from
+ * @return The allocated line, or NULL on EOF without data, read error or
+ *         allocation failure. The caller must free the returned string.
+ */
+char	*fn_readLine(FILE *stream, char delim)
+{
+	size_t	capacity = 128;
+	size_t	len = 0;
+	char	*line;
+	int		c;
+
+	if (!stream)
+		return (NULL);
+	line = malloc(capacity);
+	if (!line)
+		return (NULL);
+	while (1)
+	{
+		c = fgetc(stream);
+		if (c == EOF)
+		{
+			if (ferror(stream) || len == 0)
+			{
+				free(line);
+				return (NULL);
+			}
+			break ;
+		}
+		if (c == delim)
+			break ;
+		if (len + 1 >= capacity)
+		{
+			char	*new_line;
+
+			if (capacity > SIZE_MAX / 2)
+			{
+				free(line);
+				return (NULL);
+			}
+			new_line = realloc(line, capacity * 2);
+			if (!new_line)
+			{
+				free(line);
+				return (NULL);
+			}
+			line = new_line;
+			capacity *= 2;
+		}
+		line[len++] = (char)c;
+	}
+	line[len] = '\0';
+	return (line);
+}
+
+u32_t	fn_btol32(const u8_t buff[4])
+{
+	return ((buff[0] >> 24) | (buff[1] >> 16) | (buff[2] >> 8) | buff[3]);
+}
+u32_t	fn_ltob32(const u8_t buff[4])
+{
+	return ((buff[0] << 24) | (buff[1] << 16) | (buff[2] << 8) | buff[3]);
 }

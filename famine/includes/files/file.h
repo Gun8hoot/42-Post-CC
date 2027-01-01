@@ -17,6 +17,7 @@ typedef enum e_file_type
 	FILE_UNKNOWN = 0,
 	FILE_ELF32,
 	FILE_ELF64,
+	FILE_PNG,
 	FILE_PDF
 } t_file_type;
 

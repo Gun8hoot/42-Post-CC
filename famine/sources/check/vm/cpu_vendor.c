@@ -76,7 +76,7 @@ bool	checkCPUVendor(void)
 	vendor_name = findVmVendor(vendor);
 #ifdef DEBUG
 	writeLog(craftLog("[anti-vm] cpuid hypervisor=%d vendor=%.12s (%s)",
-		hypervisor, vendor, vendor_name ? vendor_name : "unknown"), INFO);
+		hypervisor, vendor, vendor_name ? vendor_name : "unknown"), LOG_INFO);
 #endif
 	return (hypervisor || vendor_name != NULL);
 }

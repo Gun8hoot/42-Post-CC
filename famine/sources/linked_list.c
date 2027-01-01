@@ -96,3 +96,25 @@ void	destroyList(t_ll **list)
 	}
 	*list = NULL;
 }
+/*
+ * @name   destroyListWFunction
+ * @brief  This function destroy a t_ll linked list and use the function put
+ *         in func to destroy his data
+ * @param  list a pointer to the head of the list
+ */
+void	destroyListWFunction(t_ll **list, void (*func)(void *data))
+{
+	t_ll	*sv;
+
+	while (*list)
+	{
+		sv = (*list)->next;
+		if ((*list)->data && func)
+			func((*list)->data);
+		else
+			free((*list)->data);
+		free(*list);
+		*list = sv;
+	}
+	*list = NULL;
+}
